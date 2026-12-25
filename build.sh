@@ -6,8 +6,8 @@ set -euo pipefail
 BUILDER="my-builder"
 PLATFORMS="linux/amd64,linux/arm64"
 
-IMAGE="${1:?Usage: $0 <php-84|php-85|screenshots> <version> [prod|dev|all]}"
-VERSION="${2:?Usage: $0 <php-84|php-85|screenshots> <version> [prod|dev|all]}"
+IMAGE="${1:?Usage: $0 <php-84|php-85|screenshots|next> <version> [prod|dev|all]}"
+VERSION="${2:?Usage: $0 <php-84|php-85|screenshots|next> <version> [prod|dev|all]}"
 TARGET="${3:-all}"
 
 case "$IMAGE" in
@@ -23,8 +23,12 @@ case "$IMAGE" in
         REPO="ghcr.io/partymeister/partymeister-screenshots-base"
         CONTEXT="screenshots"
         ;;
+    next)
+        REPO="ghcr.io/partymeister/partymeister-next"
+        CONTEXT="next"
+        ;;
     *)
-        echo "Unknown image: $IMAGE (use php-84, php-85, or screenshots)" && exit 1
+        echo "Unknown image: $IMAGE (use php-84, php-85, screenshots, or next)" && exit 1
         ;;
 esac
 
@@ -54,6 +58,8 @@ build_single() {
 
 if [[ "$IMAGE" == "screenshots" ]]; then
     build_single
+elif [[ "$IMAGE" == "next" ]]; then
+    build php php-84-prod && build php-dev php-84-dev && build screenshots screenshots-base
 else
     case "$TARGET" in
         prod) build production prod ;;
